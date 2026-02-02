@@ -72,7 +72,6 @@
             border: 1px solid var(--glass-border); border-radius: var(--card-radius);
             box-shadow: 0 40px 100px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
             padding: 40px;
-            /* Layout Mobile por defecto */
             display: grid; grid-template-columns: 1fr; gap: 30px;
             align-items: center; justify-items: center; text-align: center;
             
@@ -85,23 +84,54 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             width: 100%;
         }
+        
+        /* Marco del video */
         .avatar-frame {
             position: relative;
-            width: 100%; max-width: 320px; /* Tamaño máximo del video */
-            aspect-ratio: 9/16; /* Asumimos video vertical típico de avatar. Si es cuadrado cambia a 1/1 */
+            width: 100%; max-width: 320px;
+            aspect-ratio: 9/16; 
             border-radius: 24px;
             overflow: hidden;
             box-shadow: 0 20px 60px rgba(0,0,0,0.6);
             border: 1px solid rgba(255,255,255,0.1);
-        }
-        .avatar-video {
-            width: 100%; height: 100%;
-            object-fit: cover; /* Asegura que llene el marco */
-            display: block;
-            transform: scale(1.01); /* Evita bordes blancos */
+            background: #000;
         }
         
-        /* Indicador de "En línea" opcional */
+        .avatar-video {
+            width: 100%; height: 100%;
+            object-fit: cover; 
+            display: block;
+            transform: scale(1.01);
+        }
+
+        /* --- NUEVO: CONTROLES DEL VIDEO --- */
+        .vid-controls {
+            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 99px;
+            border: 1px solid rgba(255,255,255,0.15);
+            z-index: 5;
+            transition: opacity 0.3s;
+        }
+        
+        .vid-btn {
+            background: none; border: none; cursor: pointer;
+            color: #fff; opacity: 0.8;
+            display: flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        .vid-btn:hover { background: rgba(255,255,255,0.2); opacity: 1; }
+        .vid-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        
+        /* Clases para ocultar iconos según estado */
+        .icon-hidden { display: none; }
+
+
         .status-badge {
             margin-top: 15px;
             display: inline-flex; align-items: center; gap: 8px;
@@ -132,7 +162,7 @@
         .hero-title span { font-weight: 300; opacity: 0.9; }
         .hero-desc { font-size: clamp(0.95rem, 1.1vw, 1.1rem); line-height: 1.6; color: var(--text-dim); max-width: 48ch; font-weight: 300; }
 
-        /* --- BOTONES --- */
+        /* --- BOTONES ACCIÓN --- */
         .action-row { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; margin-top: 10px; }
         .btn {
             appearance: none; border: none; cursor: pointer; padding: 20px 30px; border-radius: 99px;
@@ -140,10 +170,8 @@
             display: flex; align-items: center; justify-content: center; gap: 12px; transition: all 0.25s ease; text-decoration: none; width: 100%;
         }
         .btn svg { width: 20px; height: 20px; fill: currentColor; }
-        
         .btn-primary { background: #fff; color: #000; box-shadow: 0 5px 20px rgba(255,255,255,0.15); }
         .btn-primary:active { transform: scale(0.98); }
-        
         .btn-glass { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
         .btn-glass:active { background: rgba(255,255,255,0.1); }
 
@@ -156,26 +184,20 @@
 
         /* --- RESPONSIVE DESKTOP --- */
         @media (min-width: 900px) {
-            /* Cambio de orden: Texto izquierda, Avatar derecha */
             .glass-card { grid-template-columns: 1.1fr 0.9fr; text-align: left; padding: 60px; max-width: 1200px; }
             .content-side { align-items: flex-start; order: 1; }
             .avatar-side { order: 2; align-items: center; } 
-            
             .action-row { flex-direction: row; max-width: none; }
             .btn { width: auto; }
             .hero-desc { margin-left: 0; margin-right: auto; }
-            
             .logo { height: 60px; } .separator { height: 50px; }
             .footer { flex-direction: row; justify-content: space-between; width: 100%; }
-            
-            /* Ajuste tamaño avatar en escritorio */
             .avatar-frame { max-width: 360px; }
         }
     </style>
 </head>
 
 <body>
-    <!-- Fondo Ambiental -->
     <div class="video-layer" aria-hidden="true">
         <iframe src="https://player.vimeo.com/video/1153499414?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&loop=1&background=1&muted=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" title="Background Video"></iframe>
     </div>
@@ -193,22 +215,41 @@
         <section class="main-stage">
             <div class="glass-card">
                 
-                <!-- ÁREA DEL AVATAR (VIDEO) -->
+                <!-- AVATAR VIDEO CON CONTROLES -->
                 <div class="avatar-side">
                     <div class="avatar-frame">
-                        <video class="avatar-video" autoplay loop muted playsinline poster="">
-                            <!-- Asegúrate de que el fichero está en la misma carpeta -->
+                        <!-- El video inicia mudo y en loop por defecto -->
+                        <video id="avatarVideo" class="avatar-video" autoplay loop muted playsinline>
                             <source src="CeramicaExperience2026.mp4" type="video/mp4">
-                            <!-- Fallback por si no carga -->
-                            Tu navegador no soporta vídeo.
                         </video>
+
+                        <!-- Controles flotantes -->
+                        <div class="vid-controls">
+                            <!-- Botón Mute/Unmute -->
+                            <button class="vid-btn" id="btnMuteToggle" aria-label="Sonido">
+                                <svg id="iconMute" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                                <svg id="iconUnmute" class="icon-hidden" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            </button>
+
+                            <!-- Botón Play/Pause -->
+                            <button class="vid-btn" id="btnPlayToggle" aria-label="Reproducir">
+                                <svg id="iconPause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <svg id="iconPlay" class="icon-hidden" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+
+                            <!-- Botón Reiniciar -->
+                            <button class="vid-btn" id="btnReplay" aria-label="Reiniciar">
+                                <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+                            </button>
+                        </div>
                     </div>
+
                     <div class="status-badge">
                         <span class="status-dot"></span> Asistente Online
                     </div>
                 </div>
 
-                <!-- CONTENIDO DE TEXTO -->
+                <!-- CONTENT SIDE -->
                 <div class="content-side">
                     <div class="label-pill">AI Assistant</div>
                     <h1 class="hero-title">Tu guía personal en la <span>experiencia.</span></h1>
@@ -242,15 +283,62 @@
 
     <script>
         const GPT_URL = "https://chatgpt.com/g/g-69805c8aff9881918c5dbcc675b3e600-pamesa-ceramica-experience-2026";
-        
         const btnOpen = document.getElementById("btnOpen");
         const btnCopy = document.getElementById("btnCopy");
         const btnShare = document.getElementById("btnShare");
 
-        // Abrir ChatGPT
+        // --- LÓGICA DE CONTROL DE VIDEO ---
+        const video = document.getElementById('avatarVideo');
+        const btnMute = document.getElementById('btnMuteToggle');
+        const btnPlay = document.getElementById('btnPlayToggle');
+        const btnReplay = document.getElementById('btnReplay');
+
+        const iconMute = document.getElementById('iconMute');     // Icono Tachado (Actualmente mudo)
+        const iconUnmute = document.getElementById('iconUnmute'); // Icono Sonido (Actualmente con sonido)
+        const iconPlay = document.getElementById('iconPlay');     // Triángulo
+        const iconPause = document.getElementById('iconPause');   // Dos barras
+
+        // 1. SONIDO (Toggle)
+        btnMute.addEventListener('click', () => {
+            if(video.muted) {
+                video.muted = false;
+                // Mostrar icono de sonido
+                iconMute.classList.add('icon-hidden');
+                iconUnmute.classList.remove('icon-hidden');
+            } else {
+                video.muted = true;
+                // Mostrar icono tachado
+                iconUnmute.classList.add('icon-hidden');
+                iconMute.classList.remove('icon-hidden');
+            }
+        });
+
+        // 2. PLAY / PAUSE
+        btnPlay.addEventListener('click', () => {
+            if(video.paused) {
+                video.play();
+                iconPlay.classList.add('icon-hidden');
+                iconPause.classList.remove('icon-hidden');
+            } else {
+                video.pause();
+                iconPause.classList.add('icon-hidden');
+                iconPlay.classList.remove('icon-hidden');
+            }
+        });
+
+        // 3. REINICIAR
+        btnReplay.addEventListener('click', () => {
+            video.currentTime = 0;
+            video.play();
+            // Asegurar que el icono esté en Pause (porque se está reproduciendo)
+            iconPlay.classList.add('icon-hidden');
+            iconPause.classList.remove('icon-hidden');
+        });
+
+
+        // --- BOTONES EXTERNOS (GPT) ---
         btnOpen.addEventListener("click", () => window.open(GPT_URL, "_blank", "noopener"));
 
-        // Copiar Enlace
         btnCopy.addEventListener("click", async () => {
             const span = btnCopy.querySelector('span');
             const original = span.textContent;
@@ -258,7 +346,6 @@
                 await navigator.clipboard.writeText(GPT_URL);
                 span.textContent = "¡Link Copiado!";
             } catch (err) {
-                // Fallback para navegadores antiguos
                 const t = document.createElement("textarea");
                 t.value = GPT_URL;
                 document.body.appendChild(t);
@@ -270,22 +357,20 @@
             setTimeout(() => span.textContent = original, 2000);
         });
 
-        // Compartir
         btnShare.addEventListener("click", async () => {
             if (navigator.share) {
                 try {
                     await navigator.share({ 
                         title: 'Asistente Pamesa 2026', 
-                        text: 'Habla con el asistente virtual de Pamesa.',
+                        text: 'Habla con el asistente virtual.',
                         url: GPT_URL 
                     });
-                } catch (e) { console.log('Share cancelado'); }
+                } catch (e) {}
             } else {
                 btnCopy.click();
             }
         });
         
-        // Ocultar botón share en desktop
         if (!navigator.share && window.innerWidth > 1024) btnShare.style.display = 'none';
     </script>
 </body>
