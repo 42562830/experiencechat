@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Asistente AI · Pamesa Cerámica Experience</title>
+
+    <!-- Tipografía Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --glass-bg: rgba(18, 18, 18, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --gold-accent: #d4af37;
+            --text-primary: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.65);
+            --card-radius: 32px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            width: 100%; height: 100%; overflow: hidden;
+            background-color: #050505;
+            font-family: 'Montserrat', sans-serif; color: var(--text-primary);
+        }
+
+        /* --- FONDO AMBIENTAL --- */
+        .video-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+        .video-layer iframe {
+            width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            filter: blur(18px) brightness(0.35) saturate(1.1); opacity: 0.9;
+        }
+        .vignette {
+            position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(circle at center, transparent 0%, #000 100%); opacity: 0.85;
+        }
+
+        /* --- ESTRUCTURA --- */
+        .shell {
+            position: relative; z-index: 10; width: 100%; height: 100%;
+            display: flex; flex-direction: column; padding: 20px; overflow-y: auto;
+        }
+
+        /* --- HEADER --- */
+        .topbar {
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px 0 10px 0; flex-shrink: 0; width: 100%;
+        }
+        .brand-group { display: flex; align-items: center; gap: clamp(20px, 4vw, 40px); }
+        .logo {
+            height: clamp(35px, 6vw, 55px); width: auto;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.8)); opacity: 1;
+        }
+        .separator { width: 1px; height: clamp(30px, 5vw, 45px); background: rgba(255,255,255,0.4); }
+
+        /* --- MAIN CARD --- */
+        .main-stage {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            width: 100%; padding: 10px 0;
+        }
+
+        .glass-card {
+            width: 100%; max-width: 1100px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid var(--glass-border); border-radius: var(--card-radius);
+            box-shadow: 0 40px 100px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+            padding: 40px;
+            /* Layout Mobile por defecto */
+            display: grid; grid-template-columns: 1fr; gap: 30px;
+            align-items: center; justify-items: center; text-align: center;
+            
+            animation: fadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- AVATAR VIDEO SIDE --- */
+        .avatar-side {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            width: 100%;
+        }
+        .avatar-frame {
+            position: relative;
+            width: 100%; max-width: 320px; /* Tamaño máximo del video */
+            aspect-ratio: 9/16; /* Asumimos video vertical típico de avatar. Si es cuadrado cambia a 1/1 */
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .avatar-video {
+            width: 100%; height: 100%;
+            object-fit: cover; /* Asegura que llene el marco */
+            display: block;
+            transform: scale(1.01); /* Evita bordes blancos */
+        }
+        
+        /* Indicador de "En línea" opcional */
+        .status-badge {
+            margin-top: 15px;
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(255,255,255,0.6);
+        }
+        .status-dot {
+            width: 8px; height: 8px; background: #00ff88; border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot { 0%{opacity:0.6} 50%{opacity:1} 100%{opacity:0.6} }
+
+
+        /* --- CONTENT SIDE --- */
+        .content-side { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 600px; }
+        
+        .label-pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px;
+            background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 99px; color: var(--gold-accent); font-size: 0.8rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .label-pill::before { content:''; width: 6px; height: 6px; background: var(--gold-accent); border-radius: 50%; box-shadow: 0 0 8px var(--gold-accent); }
+
+        .hero-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 400; text-transform: uppercase; letter-spacing: -1px; line-height: 1.1; color: #fff; text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .hero-title span { font-weight: 300; opacity: 0.9; }
+        .hero-desc { font-size: clamp(0.95rem, 1.1vw, 1.1rem); line-height: 1.6; color: var(--text-dim); max-width: 48ch; font-weight: 300; }
+
+        /* --- BOTONES --- */
+        .action-row { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; margin-top: 10px; }
+        .btn {
+            appearance: none; border: none; cursor: pointer; padding: 20px 30px; border-radius: 99px;
+            font-family: 'Montserrat', sans-serif; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 12px; transition: all 0.25s ease; text-decoration: none; width: 100%;
+        }
+        .btn svg { width: 20px; height: 20px; fill: currentColor; }
+        
+        .btn-primary { background: #fff; color: #000; box-shadow: 0 5px 20px rgba(255,255,255,0.15); }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        .btn-glass { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+        .btn-glass:active { background: rgba(255,255,255,0.1); }
+
+        /* --- FOOTER --- */
+        .footer {
+            margin-top: auto; padding-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+            font-size: 0.75rem; color: var(--text-dim); letter-spacing: 1px; text-align: center;
+        }
+        .footer a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 2px; }
+
+        /* --- RESPONSIVE DESKTOP --- */
+        @media (min-width: 900px) {
+            /* Cambio de orden: Texto izquierda, Avatar derecha */
+            .glass-card { grid-template-columns: 1.1fr 0.9fr; text-align: left; padding: 60px; max-width: 1200px; }
+            .content-side { align-items: flex-start; order: 1; }
+            .avatar-side { order: 2; align-items: center; } 
+            
+            .action-row { flex-direction: row; max-width: none; }
+            .btn { width: auto; }
+            .hero-desc { margin-left: 0; margin-right: auto; }
+            
+            .logo { height: 60px; } .separator { height: 50px; }
+            .footer { flex-direction: row; justify-content: space-between; width: 100%; }
+            
+            /* Ajuste tamaño avatar en escritorio */
+            .avatar-frame { max-width: 360px; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Fondo Ambiental -->
+    <div class="video-layer" aria-hidden="true">
+        <iframe src="https://player.vimeo.com/video/1153499414?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&loop=1&background=1&muted=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" title="Background Video"></iframe>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <main class="shell">
+        <header class="topbar">
+            <div class="brand-group">
+                <img class="logo" src="pamesa.svg" alt="Pamesa Cerámica" />
+                <div class="separator"></div>
+                <img class="logo" src="logo-ceramica-experience.png" alt="Cerámica Experience" />
+            </div>
+        </header>
+
+        <section class="main-stage">
+            <div class="glass-card">
+                
+                <!-- ÁREA DEL AVATAR (VIDEO) -->
+                <div class="avatar-side">
+                    <div class="avatar-frame">
+                        <video class="avatar-video" autoplay loop muted playsinline poster="">
+                            <!-- Asegúrate de que el fichero está en la misma carpeta -->
+                            <source src="CeramicaExperience2026.mp4" type="video/mp4">
+                            <!-- Fallback por si no carga -->
+                            Tu navegador no soporta vídeo.
+                        </video>
+                    </div>
+                    <div class="status-badge">
+                        <span class="status-dot"></span> Asistente Online
+                    </div>
+                </div>
+
+                <!-- CONTENIDO DE TEXTO -->
+                <div class="content-side">
+                    <div class="label-pill">AI Assistant</div>
+                    <h1 class="hero-title">Tu guía personal en la <span>experiencia.</span></h1>
+                    <p class="hero-desc">Habla con nuestro avatar inteligente para consultar detalles técnicos de las series, ubicaciones en el showroom y novedades de 2026 al instante.</p>
+
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="btnOpen">
+                            <span>Hablar con el Asistente</span>
+                            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"></path></svg>
+                        </button>
+
+                        <button class="btn btn-glass" id="btnCopy">
+                            <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v12h2V3h12V1z"></path><path d="M20 5H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h12v14z"></path></svg>
+                            <span>Copiar Link</span>
+                        </button>
+
+                        <button class="btn btn-glass" id="btnShare">
+                            <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.02-4.11c.54.5 1.25.81 2.07.81 1.66 0 3-1.34 3-3S19.66 2 18 2s-3 1.34-3 3c0 .24.04.47.09.7L8.07 9.81C7.53 9.31 6.82 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.82 0 1.53-.31 2.07-.81l7.12 4.16c-.05.2-.08.41-.08.62 0 1.52 1.23 2.75 2.75 2.75S20.5 21.52 20.5 20 19.27 16.08 18 16.08z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div>© 2026 Pamesa Cerámica</div>
+            <div><a href="index.html">Volver al Inicio</a></div>
+        </footer>
+    </main>
+
+    <script>
+        const GPT_URL = "https://chatgpt.com/g/g-69805c8aff9881918c5dbcc675b3e600-pamesa-ceramica-experience-2026";
+        
+        const btnOpen = document.getElementById("btnOpen");
+        const btnCopy = document.getElementById("btnCopy");
+        const btnShare = document.getElementById("btnShare");
+
+        // Abrir ChatGPT
+        btnOpen.addEventListener("click", () => window.open(GPT_URL, "_blank", "noopener"));
+
+        // Copiar Enlace
+        btnCopy.addEventListener("click", async () => {
+            const span = btnCopy.querySelector('span');
+            const original = span.textContent;
+            try {
+                await navigator.clipboard.writeText(GPT_URL);
+                span.textContent = "¡Link Copiado!";
+            } catch (err) {
+                // Fallback para navegadores antiguos
+                const t = document.createElement("textarea");
+                t.value = GPT_URL;
+                document.body.appendChild(t);
+                t.select();
+                document.execCommand("copy");
+                document.body.removeChild(t);
+                span.textContent = "¡Link Copiado!";
+            }
+            setTimeout(() => span.textContent = original, 2000);
+        });
+
+        // Compartir
+        btnShare.addEventListener("click", async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ 
+                        title: 'Asistente Pamesa 2026', 
+                        text: 'Habla con el asistente virtual de Pamesa.',
+                        url: GPT_URL 
+                    });
+                } catch (e) { console.log('Share cancelado'); }
+            } else {
+                btnCopy.click();
+            }
+        });
+        
+        // Ocultar botón share en desktop
+        if (!navigator.share && window.innerWidth > 1024) btnShare.style.display = 'none';
+    </script>
+</body>
+</html>
